@@ -3,6 +3,8 @@ import bcrypt from "bcryptjs"
 import jwt from "jsonwebtoken"
 import { db } from "./db.js"
 import { addReviewRoutes } from "./reviews.js"
+import { isCalendarDate } from "./validation.js"
+import { isClockTime } from "./validation.js"
 
 const app = express()
 
@@ -200,12 +202,12 @@ app.post("/api/items", auth, async (req, res) => {
     return res.status(400).json({ message: "Выберите место оказания услуги из списка" })
   }
 
-  if (!start_date) {
-    return res.status(400).json({ message: "Введите дату начала визита" })
+  if (!isCalendarDate(start_date)) {
+    return res.status(400).json({ message: "Введите корректную дату начала визита" })
   }
 
-  if (!start_time) {
-    return res.status(400).json({ message: "Введите время начала визита" })
+  if (!isClockTime(start_time)) {
+    return res.status(400).json({ message: "Введите корректное время начала визита" })
   }
 
   if (!paymentMethods.includes(payment_method)) {
