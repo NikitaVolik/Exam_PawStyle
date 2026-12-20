@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "./api.js";
 import { statuses } from "./statuses.js";
+import ItemCard from "./ItemCard.jsx";
 
 export default function AdminPage() {
   const [items, setItems] = useState([])
@@ -94,7 +95,7 @@ export default function AdminPage() {
 
       <div className="grid cols-2">
         {filtered.map(item => (
-          <article className="card stack" key={item.id}>
+          <ItemCard key={item.id} item={item}>
             <h2>Заявка № {item.id}</h2>
             <h3>{item.title}</h3>
             <p>Пользователь: {item.login}</p>
@@ -118,7 +119,7 @@ export default function AdminPage() {
                 ))}
               </select>
             </label>
-          </article>
+          </ItemCard>
         ))}
       </div>
     </>

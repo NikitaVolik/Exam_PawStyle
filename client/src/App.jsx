@@ -4,6 +4,8 @@ import AuthPage from './AuthPage.jsx'
 import NewItemPage from './NewItemPage.jsx'
 import Dashboard from './Dashboard.jsx'
 import AdminPage from './AdminPage.jsx'
+import HomePage from './HomePage.jsx'
+import SiteFooter from './SiteFooter.jsx'
 
 export default function App() {
   const [user, setUser] = useState(null)
@@ -43,13 +45,15 @@ export default function App() {
 
   if (loading) {
     page = <p>Загрузка...</p>
+  } else if (path === '/') {
+    page = <HomePage user={user} />
   } else if (error) {
     page = <p className='form-error' role='alert'>{error} <a href={path}>Повторить</a></p>
   } else if (path === '/login') {
     page = <AuthPage />
   } else if (path === '/register') {
     page = <AuthPage register />
-  } else if (!['/', '/new', '/admin'].includes(path)) {
+  } else if (!['/account', '/new', '/admin'].includes(path)) {
     page = <h1>Страница не найдена</h1>
   } else if (!user) {
     page = <p>Для продолжения <a href='/login'>войдите</a> или <a href='/register'>зарегистрируйтесь</a>.</p>
@@ -65,7 +69,8 @@ export default function App() {
     <>
       <header className='site-header'>
         <nav className='container row' aria-label='Главное меню'>
-          <a href='/'>Личный кабинет</a>
+          <a href='/'>Главная</a>
+          <a href='/account'>Личный кабинет</a>
           {user ? 
             <>
               <a href='/new'>Новая заявка</a>
@@ -81,9 +86,7 @@ export default function App() {
       <main className='container stack page'>
         {page}
       </main>
-      <footer className='container page'>
-        <small>«ЛапаСтиль»</small>
-      </footer>
+      <SiteFooter />
     </>
   )
 }
