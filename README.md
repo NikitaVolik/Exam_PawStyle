@@ -32,3 +32,5 @@ npm run dev
 Открой адрес, который выведет Vite. Для кода укажи экзаменационные реквизиты — Groom2027 / Demo2027!.
 
 [ER-диаграмма](docs/er-diagram.md)
+
+[Скриншоты](client/public/screenshots)

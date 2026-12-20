@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { api } from "./api.js";
 
 export default function NewItemPage() {
@@ -14,6 +14,29 @@ export default function NewItemPage() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+  const [serviceTitles, setServiceTitles] = useState([])
+  const [servicesLoading, setServicesLoading] = useState(true)
+  const [servicesError, setServicesError] = useState('')
+  const [servicesVersion, setServicesVersion] = useState(0)
+  const [servicesOpen, setServicesOpen] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    api('/service-options')
+      .then(data => {
+        if (active) setServiceTitles(data)
+      })
+      .catch(err => {
+        if (active) {
+          setServiceTitles([])
+          setServicesError(err.message)
+        }
+      })
+      .finally(() => {
+        if (active) setServicesLoading(false)
+      })
+    return () => { active = false }
+  }, [servicesVersion])
 
   function change(event) {
     const { name, value } = event.target
@@ -67,17 +90,78 @@ export default function NewItemPage() {
     <>
       <h1>Новая заявка</h1>
       <form className="card stack" onSubmit={submit}>
-        <label className="field">
-          <span>Услуга</span>
-          <input
-            name="title"
-            value={form.title}
-            onChange={change}
-            required
-            maxLength={150}
-            disabled={saving}
-          />
-        </label>
+        <div className="field">
+          <label htmlFor="service-title">Услуга</label>
+          <div className="service-control">
+            <input
+              id="service-title"
+              name="title"
+              list="service-suggestions"
+              autoComplete="off"
+              value={form.title}
+              onChange={event => {
+                change(event)
+                setServicesOpen(false)
+              }}
+              required
+              maxLength={150}
+              disabled={saving}
+            />
+            <button
+              type="button"
+              className="service-arrow"
+              aria-label="Все услуги"
+              aria-expanded={servicesOpen}
+              aria-controls="all-services"
+              disabled={saving || servicesLoading}
+              onClick={() => {
+                if (servicesOpen) {
+                  setServicesOpen(false)
+                  return
+                }
+                setServicesOpen(true)
+                setServicesLoading(true)
+                setServicesError('')
+                setServicesVersion(current => current + 1)
+              }}
+            >
+              ▾
+            </button>
+            {servicesOpen && !servicesLoading && !servicesError && serviceTitles.length > 0 && (
+              <select
+                id="all-services"
+                className="service-all-list"
+                aria-label="Все услуги"
+                size={Math.max(2, Math.min(serviceTitles.length + 1, 6))}
+                value={serviceTitles.includes(form.title.trim()) ? form.title.trim() : ''}
+                disabled={saving}
+                onChange={event => {
+                  setForm(current => ({ ...current, title: event.target.value }))
+                  setMessage('')
+                  setServicesOpen(false)
+                }}
+                onKeyDown={event => {
+                  if (event.key === 'Escape') setServicesOpen(false)
+                }}
+              >
+                <option value="" disabled hidden>Выберите услугу</option>
+                {serviceTitles.map(title => (
+                  <option key={title} value={title}>{title}</option>
+                ))}
+              </select>
+            )}
+          </div>
+          <datalist id="service-suggestions">
+            {serviceTitles.map(title => (
+              <option key={title} value={title} />
+            ))}
+          </datalist>
+        </div>
+        {servicesLoading && <p role="status">Загрузка услуг...</p>}
+        {servicesError && <p className="form-error" role="alert">{servicesError}</p>}
+        {!servicesLoading && !servicesError && serviceTitles.length === 0 && (
+          <p role="status">Подсказок пока нет. Введите название услуги вручную.</p>
+        )}
         <label className="field">
           <span>Уровень ухода</span>
           <select

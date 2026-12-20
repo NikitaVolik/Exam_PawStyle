@@ -276,6 +276,17 @@ app.patch("/api/admin/items/:id/status", auth, admin, async (req, res) => {
 
 addReviewRoutes(app, auth)
 
+app.get("/api/service-options", auth, async (req, res) => {
+  const [rows] = await db.query(`
+    SELECT DISTINCT TRIM(title) AS title
+    FROM items
+    WHERE TRIM(title) <> ''
+    ORDER BY title
+  `)
+  res.set('Cache-Control', 'no-store')
+  res.json(rows.map(row => row.title))
+})
+
 app.use("/api", (req, res) => {
   res.status(404).json({ message: "Маршрут не найден" })
 })
